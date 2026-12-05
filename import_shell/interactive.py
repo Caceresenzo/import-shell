@@ -1,15 +1,15 @@
 import code
 import os
 import rlcompleter
-import typing
+from typing import List, Tuple, Union
 
-from .constants import DEFAULT_HISTORY_FILE_PATH
-from .imports import load as load_imports
+from import_shell.constants import DEFAULT_HISTORY_FILE_PATH
+from import_shell.imports import load as load_imports
 
 
 def _get_readline():
     if os.name == 'nt':
-        import pyreadline3
+        import pyreadline3  # pyright: ignore[reportMissingTypeStubs]
         return pyreadline3.Readline()
     else:
         import readline
@@ -17,20 +17,20 @@ def _get_readline():
 
 
 def start_session(
-    package_names: typing.List[typing.Union[str, typing.Tuple[str, str]]],
-    no_common=False,
-    strict=False,
-    history_file_path=DEFAULT_HISTORY_FILE_PATH
+    package_names: List[Union[str, Tuple[str, str]]],
+    no_common: bool = False,
+    strict: bool = False,
+    history_file_path: str = DEFAULT_HISTORY_FILE_PATH
 ):
     locals, banner = load_imports(package_names, no_common, strict)
 
     readline = _get_readline()
-    readline.set_completer(rlcompleter.Completer(locals).complete)
-    readline.parse_and_bind("tab: complete")
+    readline.set_completer(rlcompleter.Completer(locals).complete)  # pyright: ignore[reportUnknownMemberType]
+    readline.parse_and_bind("tab: complete")  # pyright: ignore[reportUnknownMemberType]
 
     history_file_path = os.path.expanduser(history_file_path)
     if os.path.exists(history_file_path):
-        readline.read_history_file(history_file_path)
+        readline.read_history_file(history_file_path)  # pyright: ignore[reportUnknownMemberType]
 
     console = code.InteractiveConsole(locals)
     console.interact(
@@ -38,4 +38,4 @@ def start_session(
         exitmsg=""
     )
 
-    readline.write_history_file(history_file_path)
+    readline.write_history_file(history_file_path)  # pyright: ignore[reportUnknownMemberType]

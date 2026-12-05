@@ -1,19 +1,19 @@
 import os
 import sys
-import typing
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 
 def _load(
-    imports: typing.Dict[str, typing.Any],
+    imports: Dict[str, Any],
     name: str,
-    alias: typing.Optional[str] = None,
-    only_aliases=False,
+    alias: Optional[str] = None,
+    only_aliases: bool = False,
 ):
     key = alias or name.split(".", 2)[0]
     suffix = f"as {alias}" if alias is not None else ""
 
     try:
-        globals_ = {}
+        globals_: Dict[str, Any] = {}
         exec(f"\nimport {name} {suffix}\n", globals_)
         module = globals_[key]
     except (ModuleNotFoundError, NameError) as error:
@@ -43,10 +43,10 @@ def load_commons():
 
 
 def load_users(
-    package_names: typing.List[typing.Union[str, typing.Tuple[str, str]]],
-    strict=False,
+    package_names: List[Union[str, Tuple[str, str]]],
+    strict: bool = False,
 ):
-    imports = {}
+    imports: Dict[str, Any] = {}
 
     banner = "available imports:\n"
     for package_name in package_names:
@@ -62,7 +62,7 @@ def load_users(
 
         location = getattr(module, '__path__', module.__name__) if module is not None else None
         banner += f"{display_name}: {location}\n"
-    
+
     if strict and None in imports.values():
         print("some packages failed to load, exiting...", file=sys.stderr)
         exit(1)
@@ -71,14 +71,14 @@ def load_users(
 
 
 def load(
-    package_names: typing.List[typing.Union[str, typing.Tuple[str, str]]],
-    no_common=False,
-    strict=False,
-) -> typing.Dict[str, typing.Any]:
+    package_names: List[Union[str, Tuple[str, str]]],
+    no_common: bool = False,
+    strict: bool = False,
+) -> Tuple[Dict[str, Any], str]:
     common = {} if no_common else load_commons()
     user, banner = load_users(package_names, strict)
 
-    locals = {
+    locals: Dict[str, Any] = {
         **common,
         **user,
     }

@@ -1,15 +1,15 @@
 import re
-import typing
+from typing import List, Optional, Tuple, Union
 
 import click
 
-from .constants import DEFAULT_HISTORY_FILE_PATH
-from .inline import run_inline
-from .interactive import start_session
+from import_shell.constants import DEFAULT_HISTORY_FILE_PATH
+from import_shell.inline import run_inline
+from import_shell.interactive import start_session
 
 
 def _parse(line: str):
-    package_names = []
+    package_names: List[Union[str, Tuple[str, str]]] = []
 
     for part in line.split(","):
         part = part.strip()
@@ -18,7 +18,7 @@ def _parse(line: str):
 
         match = re.match(r"^([\w\.]+)\s+as\s+(\w+)$", part)
         if match:
-            package_names.append(tuple(match.groups()))
+            package_names.append((match[1], match[2]))
         else:
             package_names.append(part)
 
@@ -35,22 +35,22 @@ def cli(
     history_file: str,
     no_common: bool,
     strict: bool,
-    code: typing.Optional[str],
-    package_names: typing.List[str],
+    code: Optional[str],
+    package_names: List[str],
 ):
     line = " ".join(package_names)
-    package_names = _parse(line)
+    parsed_package_names = _parse(line)
 
     if code is not None:
         run_inline(
             code=code,
-            package_names=list(package_names),
+            package_names=parsed_package_names,
             no_common=no_common,
             strict=strict,
         )
     else:
         start_session(
-            package_names=list(package_names),
+            package_names=parsed_package_names,
             no_common=no_common,
             strict=strict,
             history_file_path=history_file,
