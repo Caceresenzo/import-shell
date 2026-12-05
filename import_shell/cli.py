@@ -16,6 +16,9 @@ def _parse(line: str):
         if not part:
             continue
 
+        if part.endswith(" as"):
+            raise click.UsageError(f"invalid import: {part}")
+
         match = re.match(r"^([\w\.]+)\s+as\s+(\w+)$", part)
         if match:
             package_names.append((match[1], match[2]))
