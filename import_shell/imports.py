@@ -10,12 +10,9 @@ def _load(
     only_aliases: bool = False,
 ):
     key = alias or name.split(".", 2)[0]
-    suffix = f"as {alias}" if alias is not None else ""
 
     try:
-        globals_: Dict[str, Any] = {}
-        exec(f"\nimport {name} {suffix}\n", globals_)
-        module = globals_[key]
+        module = __import__(name)
     except (ModuleNotFoundError, NameError) as error:
         print(f"cannot load {name}: {error}", file=sys.stderr)
         module = None

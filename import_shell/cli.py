@@ -22,6 +22,12 @@ def _parse(line: str):
         match = re.match(r"^([\w\.]+)\s+as\s+(\w+)$", part)
         if match:
             package_names.append((match[1], match[2]))
+        elif " " in part:
+            package_names.extend((
+                x.strip()
+                for x in part.split()
+                if x.strip() != ""
+            ))
         else:
             package_names.append(part)
 
